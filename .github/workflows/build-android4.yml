@@ -1,0 +1,43 @@
+name: Build OpenHC android4
+
+on:
+  push:
+    branches: [ android4-support ] # 或者你实际使用的分支名
+  workflow_dispatch: # 允许在 Actions 页面手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 9.0 # 可根据需要调整
+          build-tools-version: 34.0.0 # 示例版本
+
+      - name: Create identity file
+        run: |
+          mkdir -p identity
+          echo '${{ secrets.OPENHC_IDENTITY_JSON }}' > identity/openhc-identity.json
+          echo "openhc.identity.dir=$(pwd)/identity" >> local.properties
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenHC-android4-apk
+          path: app/build/outputs/apk/debug/*.apk
