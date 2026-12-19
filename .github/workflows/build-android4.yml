@@ -2,7 +2,7 @@ name: Build OpenHC android4
 
 on:
   push:
-    branches: [ android4-support ] # 或者你实际使用的分支名
+    branches: [ main ] # 或者你实际使用的分支名
   workflow_dispatch: # 允许在 Actions 页面手动触发
 
 jobs:
