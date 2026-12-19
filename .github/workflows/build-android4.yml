@@ -2,24 +2,26 @@ name: Build OpenHC android4
 
 on:
   push:
-    branches: [ main ] # 或者你实际使用的分支名
-  workflow_dispatch: # 允许在 Actions 页面手动触发
+    branches: [ main ] # 确认这是你实际推送的分支
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '20.0' # v4 默认使用 20.0，通常无需显式指定，保留可防万一
 
       - name: Create identity file
         run: |
@@ -34,7 +36,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: OpenHC-android4-apk
           path: app/build/outputs/apk/debug/*.apk
